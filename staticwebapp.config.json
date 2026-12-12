@@ -13,9 +13,5 @@
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "SAMEORIGIN",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
-  },
-  "mimeTypes": {
-    "webp": "image/webp",
-    "woff2": "font/woff2"
   }
 }
