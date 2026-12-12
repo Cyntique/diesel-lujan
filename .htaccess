@@ -1,0 +1,62 @@
+# =========================================================
+# Diésel Luján — configuración para Hostinger (LiteSpeed / Apache)
+# Hace lo mismo que staticwebapp.config.json hacía en Azure.
+# =========================================================
+
+# --- 1. Página de error propia ---
+ErrorDocument 404 /404.html
+
+# --- 2. Siempre HTTPS y sin "www" (la dirección oficial es https://diesellujan.com.ar) ---
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://diesellujan.com.ar%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# --- 3. Tipos de archivo (por si el servidor no los reconoce) ---
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+</IfModule>
+
+# --- 4. Caché del navegador ---
+# Las páginas HTML se revisan siempre para que los cambios se vean enseguida.
+# Imágenes 30 días, fuentes 1 año, CSS y JS 1 día.
+# Si cambiás una imagen, subila con otro nombre para que se vea al instante.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 day"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 day"
+  ExpiresByType text/javascript "access plus 1 day"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+# --- 5. Compresión (archivos de texto más livianos) ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml text/xml application/xml text/plain
+</IfModule>
+
+# --- 6. Cabeceras de seguridad ---
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# --- 7. No mostrar el listado de carpetas ---
+Options -Indexes
